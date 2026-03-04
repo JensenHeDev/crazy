@@ -69,7 +69,8 @@ public class MyClass {
         callableThread.setPriority(Thread.MAX_PRIORITY);
         runnableThread.start();
         callableThread.start();
-        callableThread.join();
+        callableThread.join(); //join也会导致callableTask done
+        System.out.println("callableTask是否完成" + callableTask.isDone());
         System.out.println("callableTask的返回值:\t" + callableTask.get());
         System.out.println("main线程结束");
     }
