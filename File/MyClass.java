@@ -20,6 +20,8 @@ public class MyClass {
         var file = new File(".");
         try {
             var canonicalFile = file.getCanonicalFile();
+            System.out.println(file.getParent());
+            System.out.println(canonicalFile.getParent());
             System.out.println(file.getPath()); // .
             System.out.println(file.getAbsolutePath()); // /home/gy/Projects/crazy/File/.
             System.out.println(canonicalFile.getPath()); // /home/gy/Projects/crazy/File
