@@ -18,9 +18,8 @@ public class MyClass {
         @Override
         public void run() {
             System.out.println("runnable线程开始");
-            FileWriter fileWriter;
-            //问题1: 因为这里用了resouce declaration, 所以BufferedWriter和FileWriter的flush/close方法是否被调用?
-            try (var bufferedWriter = new BufferedWriter(fileWriter = new FileWriter("temp", Charset.forName("UTF-8"), true))) {
+            //FileWriter的构造函数会报checkedException
+            try (var bufferedWriter = new BufferedWriter(new FileWriter("temp", Charset.forName("UTF-8"), true))) {
                 for (var i = 0; i < 10; i++) {
                     bufferedWriter.write("Runnalbe");
                     bufferedWriter.newLine();
@@ -37,12 +36,13 @@ public class MyClass {
         public String call() throws IOException {
             System.out.println("callable线程开始");
             var fileWriter = new FileWriter("temp", Charset.forName("UTF-8"), true);
-            try (var bufferedWriter = new BufferedWriter(fileWriter)) {
+            var bufferedWriter = new BufferedWriter(fileWriter);
+            try (bufferedWriter) {
                 for (var i = 0; i < 10; i++) {
                     bufferedWriter.write("Callable");
                     bufferedWriter.newLine();
                 }
-            } //发现, 如果在方法上throws了checked 异常, 这里就不用catch了
+            }
             System.out.println("callable线程结束");
             return "Hello, World!";
         }
