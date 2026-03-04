@@ -69,6 +69,7 @@ public class MyClass {
         callableThread.setPriority(Thread.MAX_PRIORITY);
         runnableThread.start();
         callableThread.start();
+        callableThread.join();
         System.out.println("callableTask的返回值:\t" + callableTask.get());
         System.out.println("main线程结束");
     }
