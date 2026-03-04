@@ -60,8 +60,15 @@ public class MyClass {
         var callableTask = new FutureTask<String>(new MyCallable());
 
 
-        var runnableThread = Thread.ofPlatform().start(runnableTask);
-        var callableThread = Thread.ofPlatform().start(callableTask);
+        var runnableThread = Thread.ofPlatform().unstarted(runnableTask);
+        var callableThread = Thread.ofPlatform().unstarted(callableTask);
+
+
+
+        runnableThread.setPriority(Thread.MIN_PRIORITY);
+        callableThread.setPriority(Thread.MAX_PRIORITY);
+        runnableThread.start();
+        callableThread.start();
         System.out.println("callableTask的返回值:\t" + callableTask.get());
         System.out.println("main线程结束");
     }
