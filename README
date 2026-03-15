@@ -1,8 +1,4 @@
-1. 首先, 复现一个账户, 多个线程并发提现的情况
-    Account类: 账户
-    DrawThread: 提现线程
-
-2. 一点关于equals方法的说明:
+1. 一点关于equals方法的说明:
     首先给出equals方法的函数签名:
     equals(Object obj)
     然后, 方法体中常见如下语句:
