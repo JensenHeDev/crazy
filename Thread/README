@@ -1,0 +1,24 @@
+1. 首先, 复现一个账户, 多个线程并发提现的情况
+    Account类: 账户
+    DrawThread: 提现线程
+
+2. 一点关于equals方法的说明:
+    首先给出equals方法的函数签名:
+    equals(Object obj)
+    然后, 方法体中常见如下语句:
+    if (!(obj instanceof YourClass))
+    {
+        return false;
+    }
+
+    这里, 有一点思索:
+    如果obj根YourClass没有任何继承关系, 这行代码不会报错么?
+    实际上, incompatible types: XXX cannot be converted to YourClass, 这个错误是一个编译错误.
+    但是由于此时obj的编译类型是Object, 与YourClass存在继承关系, 所以不会报错.
+    以下代码:
+    var str = "ABC";
+    System.out.println(str instanceof Integer);
+    会报错.
+    Object str = "ABC";
+    System.out.println(str instanceof Integer);
+    就没有问题.
