@@ -1,0 +1,22 @@
+#!/bin/sh
+
+set -e
+rm -rf ./bin
+mkdir ./bin
+find . -name '*.jar' -not -path './bin/*' -not -path './target/*' -not -path './build/*' | xargs -r cp -t ./bin
+find . -name '*.java' -not -path './bin/*' -not -path './target/*' -not -path './build/*' | xargs -r javac -d ./bin -cp ./bin/*.jar
+
+
+cls=$(find ./bin -name '*.class' -printf '%P\n' | xargs -r java  -DprojectRoorPath="$PWD" ~/.local/bin/EntrypointResolver.java)
+if [ -n "$cls" ]; then
+    # echo $cls;
+    cls_path=$(find ./bin -name "*.jar" -printf "%p:" | sed 's/:$//')
+    cls_path="$cls_path:./bin"
+    java -cp "$cls_path" $cls
+fi
+
+
+
+
+
+
