@@ -35,13 +35,17 @@ public class EntrypointResolver {
             for (var name : binaryNames) {
                 try {
                     var clz = classLoader.loadClass(name);
-                    if (clz.getEnclosingClass() == null) { //not a inner class
-                        var method = clz.getMethod("main", String[].class);
+                    if (clz.getEnclosingClass() == null) {
+                        var method = clz.getDeclaredMethod(
+                            "main",
+                            String[].class
+                        );
                         var mod = method.getModifiers();
                         var isMain =
                             method.getReturnType() == void.class &&
                             Modifier.isStatic(mod) &&
                             !Modifier.isPrivate(mod);
+
                         if (!isMain) {
                             continue;
                         }

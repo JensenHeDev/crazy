@@ -1,17 +1,16 @@
 #!/bin/sh
 
 set -e
-# set -x
+set -x
 rm -rf ./bin
 mkdir ./bin
 find . -name '*.jar' -not -path './bin/*' -not -path './target/*' -not -path './build/*' | xargs -r cp -t ./bin
 find . -name '*.java' -not -path './bin/*' -not -path './target/*' -not -path './build/*' | xargs -r javac -d ./bin -cp ./bin/*.jar
 
-
 mainClass=$(find ./bin -name '*.class' -printf '%P\n' | xargs -r java  -DrootPath="$PWD" ~/.local/bin/EntrypointResolver.java)
 if [ -n "$mainClass" ]; then
     cls_path="./bin"
-    jar_path=$(find ./bin -name "*.jar" -printf "%P:" | sed 's/:$//')
+    jar_path=$(find ./bin -name "*.jar" -printf '%P:' | sed 's/:$//')
     if [ -n "$jar_path" ]; then
         cls_path="$cls_path:$jar_path"
     fi
