@@ -14,23 +14,32 @@ fi
 java_tempfile=$(mktemp)
 find . -name '*.java' -not -path './bin/*' -not -path './target/*' -not -path './build/*' > "$java_tempfile"
 if [ -s "$java_tempfile" ]; then
-    cat "$java_tempfile" | xargs javac -d ./bin -cp './bin/*'
+    javac -d ./bin -cp './bin/*' "@$java_tempfile"
 fi
 
 class_tempfile=$(mktemp)
+tempfile=$(mktemp)
 find ./bin -name '*.class' | sed 's|^\./bin/||' > "$class_tempfile"
 if [ -s "$class_tempfile" ]; then
-    main_class=$(cat "$class_tempfile" | xargs java -DrootPath="$PWD" "$HOME/.local/bin/EntrypointResolver.java")
+    {
+        echo "$HOME/.local/bin/EntrypointResolver.java"
+        cat "$class_tempfile"
+    } > "$tempfile" && mv "$tempfile" "$class_tempfile"
+
+    main_class=$(java -DrootPath="$PWD" "@$class_tempfile")
     if [ -n "$main_class" ]; then
-        classpath="bin"
+        tempfile=$(mktemp)
+        classpath='bin'
         if [ -s "$jar_tempfile" ]; then
             for jar in ./bin/*.jar; do
                 classpath=${classpath}:${jar}
             done
-
         fi
-        java -cp "$classpath" "$main_class"
+        echo "$classpath" >> "$tempfile"
+        if [ -n "$*" ]; then
+            java -cp "@$tempfile" "$main_class" "$*"
+        else
+            java -cp "@$tempfile" "$main_class"
+        fi
     fi
 fi
-
-rm -f "$jar_tempfile" "$java_tempfile" "$class_tempfile"
