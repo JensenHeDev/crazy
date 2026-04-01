@@ -50,6 +50,7 @@ public class EntrypointResolver {
                             continue;
                         }
                         System.out.println(name);
+                        return;
                     }
                 } catch (ClassNotFoundException | NoSuchMethodException e) {
                     continue;
