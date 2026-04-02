@@ -1,7 +1,7 @@
 #!/bin/sh
 
 set -e
-# set -x
+set -x
 rm -rf ./bin
 mkdir ./bin
 
@@ -22,7 +22,6 @@ find . -name 'resources' -type d -not -path './bin/*' -not -path './target/*' -n
 while IFS= read -r file; do
     cp -r "${file}/." ./bin
 done < "$resources_tempfile"
-
 
 class_tempfile=$(mktemp)
 tempfile=$(mktemp)
@@ -48,5 +47,6 @@ if [ -s "$class_tempfile" ]; then
         else
             java -cp "@$tempfile" "$main_class"
         fi
+        jar -c -f "bin/${main_class}.jar" -e "$main_class" -C bin .
     fi
 fi
