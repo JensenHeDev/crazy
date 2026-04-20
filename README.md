@@ -4,9 +4,10 @@
 
 #### 安装教程
 
-`cp EntrypointFinder.java WriteArgumentFile.java runj <任意Path路径>`
-`chomod u+x <任意Path路径>/runj`
-
+```
+cp EntrypointFinder.java WriteArgumentFile.java runj <任意Path路径>
+chomod u+x <任意Path路径>/runj
+```
 
 #### 使用说明
 
