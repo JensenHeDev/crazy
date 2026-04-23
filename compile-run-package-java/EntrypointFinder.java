@@ -1,1 +1,3 @@
-/home/gy/.local/bin/EntrypointFinder.java
+public class EntrypointFinder extends Base {
+
+}
