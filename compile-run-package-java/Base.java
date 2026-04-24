@@ -1,3 +1,4 @@
+import java.util.List;
 import java.util.ArrayList;
 import java.util.Optional;
 import java.io.IOException;
@@ -7,43 +8,36 @@ import java.nio.file.SimpleFileVisitor;
 import java.nio.file.FileVisitResult;
 import java.nio.file.attribute.BasicFileAttributes;
 
-public class Base {
+abstract class Base {
     final Path projectDir;
     final Path resourcesDir;
     final Path targetDir;
 
-    final ArrayList<Path> sourceFiles = new ArrayList<>();
-    final ArrayList<Path> jarFiles = new ArrayList<>();
-    final ArrayList<Path> relativeResourceFiles = new ArrayList<>();
+    final List<Path> sourceFiles = new ArrayList<>();
+    final List<Path> jarFiles = new ArrayList<>();
+    final List<Path> relativeResourceFiles = new ArrayList<>();
 
     Base() {
-        projectDir = Path.of(
-            Optional.ofNullable(System.getProperty("projectDir"))
-                .filter(s -> !s.isEmpty())
-                .orElseThrow(() ->
-                    new RuntimeException(
-                        "property projectDir is null or empty string"
-                    )
-                )
-        ).toAbsolutePath().normalize();
+        projectDir = resolvePathProperty("projectDir", "property projectDir is null or empty");
         if (!Files.isDirectory(projectDir)) {
-            throw new RuntimeException("property projectDir is not a directory");
+            throw new IllegalArgumentException("property projectDir is not a directory");
         }
 
         resourcesDir = projectDir.resolve("resources");
 
-        targetDir = Path.of(
-            Optional.ofNullable(System.getProperty("targetDir"))
-                .filter(s -> !s.isEmpty())
-                .orElseThrow(() ->
-                    new RuntimeException(
-                        "property targetDir is null or empty string"
-                    )
-                )
-        ).toAbsolutePath().normalize();
+        targetDir = resolvePathProperty("targetDir", "property targetDir is null or empty");
         if (targetDir.equals(projectDir)) {
-            throw new RuntimeException("targetDir cannot be the same with projectDir");
+            throw new IllegalArgumentException("targetDir cannot be the same with projectDir");
         }
+    }
+
+    final private static Path resolvePathProperty(String propName, String errorMsg) {
+        return Optional.ofNullable(System.getProperty(propName))
+                .filter(s -> !s.isBlank())
+                .map(Path::of)
+                .map(Path::toAbsolutePath)
+                .map(Path::normalize)
+                .orElseThrow(() -> new IllegalArgumentException(errorMsg));
     }
 
     final void walkProjectDir() {
@@ -51,11 +45,9 @@ public class Base {
             Files.walkFileTree(projectDir, new SimpleFileVisitor<Path>() {
                 @Override
                 public FileVisitResult preVisitDirectory(Path dir, BasicFileAttributes attrs) {
-                    if (
-                        dir.equals(targetDir) ||
-                        dir.equals(projectDir.resolve("target")) || //maven
-                        dir.equals(projectDir.resolve("build")) //gradle
-                    ) {
+                    String dirName = dir.getFileName().toString();
+                    if (dir.equals(targetDir) || "target".equals(dirName) || "build".equals(dirName))
+                    {
                         return FileVisitResult.SKIP_SUBTREE;
                     }
                     return FileVisitResult.CONTINUE;
@@ -64,18 +56,19 @@ public class Base {
 
                 @Override
                 public FileVisitResult visitFile(Path file, BasicFileAttributes attrs) {
-                    if (file.toString().endsWith(".java")) {
+                    String fileName = file.getFileName().toString().toLowerCase();
+                    if (fileName.endsWith(".java")) {
                         sourceFiles.add(file);
-                    } else if (file.toString().endsWith(".jar")) {
+                    } else if (fileName.endsWith(".jar")) {
                         jarFiles.add(file);
-                    } else if (file.startsWith(resourcesDir)) {
+                    } else if (file.normalize().startsWith(resourcesDir)) {
                         relativeResourceFiles.add(resourcesDir.relativize(file));
                     }
                     return FileVisitResult.CONTINUE;
                 }
             });
         } catch (IOException e) {
-            throw new RuntimeException("method walkProjectDir error");
+            throw new RuntimeException("method walkProjectDir error", e);
         }
     }
 }
