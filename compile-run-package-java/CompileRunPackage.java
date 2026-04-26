@@ -14,6 +14,7 @@ import java.util.stream.Collectors;
 
 public class CompileRunPackage extends Base {
     final private List<String> phases;
+    final private Path argumentFile;
 
     public CompileRunPackage() {
         String phasesString = Optional.ofNullable(System.getProperty("phases"))
@@ -25,6 +26,12 @@ public class CompileRunPackage extends Base {
             .filter(List.of("run", "package")::contains)
             .distinct()
             .collect(Collectors.toList());
+
+        try {
+            argumentFile = Files.createTempFile("runj-", ".argumentfile");
+        } catch (IOException e) {
+            throw new UncheckedIOException("can't create argument file", e);
+        }
     }
 
     public static void main(String... args) {
@@ -44,6 +51,7 @@ public class CompileRunPackage extends Base {
             if (task.phases.contains("run") && task.mainBinaryName != null) {
                 task.run(args);
             }
+            Files.deleteIfExists(task.argumentFile);
         } catch (Exception e) {
             System.err.println("runj error: " + e.getMessage());
             System.exit(1);
@@ -56,8 +64,7 @@ public class CompileRunPackage extends Base {
         }
 
         try {
-            Path argumentFile = Files.createTempFile("runj-", ".javac-argumentfile");
-            try (BufferedWriter writer = Files.newBufferedWriter(argumentFile, StandardCharsets.UTF_8)) {
+            try (BufferedWriter writer = Files.newBufferedWriter(this.argumentFile, StandardCharsets.UTF_8)) {
                 writer.write("-d"); writer.newLine();
                 writer.write(this.targetDir.toString()); writer.newLine();
 
@@ -74,7 +81,7 @@ public class CompileRunPackage extends Base {
                 }
             }
 
-            ProcessBuilder processBuilder = new ProcessBuilder("javac", "@" + argumentFile);
+            ProcessBuilder processBuilder = new ProcessBuilder("javac", "@" + this.argumentFile);
             processBuilder.inheritIO();
             Process process = processBuilder.start();
             int status = process.waitFor();
@@ -83,10 +90,9 @@ public class CompileRunPackage extends Base {
             }
 
         } catch (IOException e) {
-            throw new UncheckedIOException("can't create/write javac argument file", e);
+            throw new UncheckedIOException("can't write argument file", e);
         } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-            throw new RuntimeException("javac compilation was interrupted", e);
+            //TODO
         }
     }
 
@@ -97,8 +103,7 @@ public class CompileRunPackage extends Base {
 
         if (this.mainBinaryName == null) return;
         try {
-            Path argumentFile = Files.createTempFile("runj-", ".java-argumentfile");
-            try (BufferedWriter writer = Files.newBufferedWriter(argumentFile, StandardCharsets.UTF_8)) {
+            try (BufferedWriter writer = Files.newBufferedWriter(this.argumentFile, StandardCharsets.UTF_8)) {
                 writer.write("-cp"); writer.newLine();
                 var classPaths = new ArrayList<Path>(this.jarFiles.size() + 1);
                 classPaths.add(this.targetDir);
@@ -112,7 +117,7 @@ public class CompileRunPackage extends Base {
                 writer.newLine();
             }
 
-            ProcessBuilder processBuilder = new ProcessBuilder("java", "@" + argumentFile);
+            ProcessBuilder processBuilder = new ProcessBuilder("java", "@" + this.argumentFile);
             processBuilder.inheritIO();
             Process process = processBuilder.start();
             int status = process.waitFor();
@@ -120,10 +125,9 @@ public class CompileRunPackage extends Base {
                 throw new RuntimeException("java invocation failed");
             }
         } catch (IOException e) {
-            throw new UncheckedIOException("can't create/write java argument file", e);
+            throw new UncheckedIOException("can't write argument file", e);
         } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-            throw new RuntimeException("java execution was interrupted", e); // 🛠 修复原注释笔误
+            //TODO
         }
     }
 
@@ -134,8 +138,8 @@ public class CompileRunPackage extends Base {
         }
 
         try {
-            Path argumentFile = Files.createTempFile("runj-", ",jar-argumentfile");
-            try (var writer = Files.newBufferedWriter(argumentFile)) {
+
+            try (var writer = Files.newBufferedWriter(this.argumentFile)) {
                 writer.write("-c"); writer.newLine();
                 if (this.mainBinaryName != null) {
                     writer.write("-e"); writer.newLine();
@@ -148,7 +152,7 @@ public class CompileRunPackage extends Base {
                 writer.write("."); writer.newLine();
             }
 
-            ProcessBuilder processBuilder = new ProcessBuilder("jar", "@" + argumentFile);
+            ProcessBuilder processBuilder = new ProcessBuilder("jar", "@" + this.argumentFile);
             processBuilder.inheritIO();
             Process process = processBuilder.start();
             int status = process.waitFor();
@@ -156,10 +160,9 @@ public class CompileRunPackage extends Base {
                 throw new RuntimeException("jar invocation failed");
             }
         } catch (IOException e) {
-            throw new UncheckedIOException("can't create/write jar argumentfile", e);
+            throw new UncheckedIOException("can't write argumentfile", e);
         }  catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-            throw new RuntimeException("java execution was interrupted", e);
+            //TODO
         }
     }
 }

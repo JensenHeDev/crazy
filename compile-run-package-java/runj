@@ -34,7 +34,6 @@ targetDir=$(mktemp -d)
 java \
     -DprojectDir="$PWD"\
     -DtargetDir="$targetDir"\
-    -Dpahses="$phases"\
+    -Dphases="$phases"\
     $(dirname "$0")/CompileRunPackage.java "$@"
-
-rm -r $targetDir
+rm -r "$targetDir"
