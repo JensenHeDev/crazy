@@ -3,49 +3,24 @@
 set -e
 # set -x
 
-targetDir=$(mktemp -d)
-
-compile() {
-    java \
-        -DprojectDir="$PWD" \
-        -DtargetDir="$targetDir" \
-        -Dcommand=compile \
-        $(dirname "$0")/CompileRunPackage.java
-}
-
-run() {
-    java \
-        -DprojectDir="$PWD" \
-        -DtargetDir="$targetDir" \
-        -Dcommand=run \
-        $(dirname "$0")/CompileRunPackage.java "$@"
-    echo after java
-}
-
-package() {
-    java \
-        -DprojectDir="$PWD" \
-        -DtargetDir="$targetDir" \
-        -Dcommand=package \
-        $(dirname "$0")/CompileRunPackage.java
-}
-
 opts=$(getopt -o '' -a -l compile,run,package -n "$0" -- "$@")
 eval set -- "$opts"
 
-needInvokeRun=false
-needInvokePackage=false
+phases=
+delimiter=
 while true; do
     case "$1" in
         -c|-compile|--compile)
             shift
             ;;
         -r|-run|--run)
-            needInvokeRun=true
+            phases="${phases}${delimiter}run"
+            delimiter=,
             shift
             ;;
         -p|-package|--package)
-            needInvokePackage=true
+            phases="${phases}${delimiter}package"
+            delimiter=,
             shift
             ;;
         --)
@@ -55,17 +30,11 @@ while true; do
     esac
 done
 
-
-
-if [ "$needInvokeRun" = false ] && [ "$needInvokePackage" = false ]; then
-    compile
-elif [ "$needInvokeRun" = true ] && [ "$needInvokePackage" = true ]; then
-    echo "error: cannot perform both run and package operations at the same time"
-    exit 1
-elif [ "$needInvokePackage" = true ]; then
-    package
-else
-    run "$@"
-fi
+targetDir=$(mktemp -d)
+java \
+    -DprojectDir="$PWD"\
+    -DtargetDir="$targetDir"\
+    -Dpahses="$phases"\
+    $(dirname "$0")/CompileRunPackage.java "$@"
 
 rm -r $targetDir
