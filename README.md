@@ -5,13 +5,13 @@
 #### 安装教程
 
 ```
-cp EntrypointFinder.java WriteArgumentFile.java runj <任意Path路径>
+cp Base.java CompileRunPackage.java runj <任一Path路径>
 chomod u+x <任意Path路径>/runj
 ```
 
 #### 使用说明
 
-要求: 资源文件必须保存在项目根目录下的resources文件夹下, 否则不会被打包到jar中
+要求: 资源文件必须保存在项目根目录下的resources文件夹下, 否则不会被复制到编译目录下, 也不会被打包到jar中
 项目根目录下:
 
 ```

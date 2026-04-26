@@ -6,6 +6,9 @@ import java.util.Arrays;
 import java.util.stream.Stream;
 import java.io.IOException;
 import java.nio.file.NoSuchFileException;
+import java.net.JarURLConnection;
+import java.net.URL;
+import java.net.URI;
 
 public class JavaDevUtils {
     private static final String[] commands = {"catManifestFile"};
@@ -30,11 +33,11 @@ public class JavaDevUtils {
 
     private static void catManifestFile(String jarPath) throws IOException {
         Path jar = Path.of(jarPath);
-        FileSystem fs = FileSystems.newFileSystem(jar);
-        Path manifestFile = fs.getPath("/META-INF/MANIFEST.MF");
-        Stream<String> lines = Files.lines(manifestFile);
-        lines.forEach(System.out::println);
-        lines.close();
-        fs.close();
+        try (FileSystem fs = FileSystems.newFileSystem(jar)) {
+            Path manifestFile = fs.getPath("/META-INF/MANIFEST.MF");
+            try(Stream<String> lines = Files.lines(manifestFile)) {
+                lines.forEach(System.out::println);
+            }
+        }
     }
 }
