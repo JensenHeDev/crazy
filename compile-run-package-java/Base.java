@@ -12,6 +12,7 @@ import java.nio.file.Path;
 import java.nio.file.Files;
 import java.nio.file.SimpleFileVisitor;
 import java.nio.file.FileVisitResult;
+import java.nio.file.StandardCopyOption;
 import java.nio.file.attribute.BasicFileAttributes;
 
 abstract class Base {
@@ -23,6 +24,7 @@ abstract class Base {
     final List<Path> jarFiles = new ArrayList<>();
     final List<Path> relativeResourceFiles = new ArrayList<>();
     final List<String> binaryNames = new ArrayList<>();
+    String mainBinaryName;
 
     Base() {
         this.projectDir = resolvePathProperty("projectDir", "property projectDir is null or empty");
@@ -40,7 +42,6 @@ abstract class Base {
 
     final private static Path resolvePathProperty(String propName, String errorMsg) {
         return Optional.ofNullable(System.getProperty(propName))
-                .filter(s -> !s.isBlank())
                 .map(Path::of)
                 .map(Path::toAbsolutePath)
                 .map(Path::normalize)
@@ -48,6 +49,10 @@ abstract class Base {
     }
 
     final void walkProjectDir() {
+        this.sourceFiles.clear();
+        this.jarFiles.clear();
+        this.relativeResourceFiles.clear();
+
         try {
             Files.walkFileTree(this.projectDir, new SimpleFileVisitor<Path>() {
                 @Override
@@ -67,14 +72,14 @@ abstract class Base {
                         Base.this.sourceFiles.add(file);
                     } else if (fileName.endsWith(".jar")) {
                         Base.this.jarFiles.add(file);
-                    } else if (file.normalize().startsWith(Base.this.resourcesDir)) {
+                    } else if (file.startsWith(Base.this.resourcesDir)) {
                         Base.this.relativeResourceFiles.add(Base.this.resourcesDir.relativize(file));
                     }
                     return FileVisitResult.CONTINUE;
                 }
             });
         } catch (IOException e) {
-            throw new UncheckedIOException("method walkProjectDir error", e);
+            throw new UncheckedIOException("can't walk projectDir", e);
         }
     }
 
@@ -83,6 +88,8 @@ abstract class Base {
             throw new RuntimeException("targetDir is not a directory");
         }
 
+        this.binaryNames.clear();
+
         try {
             Files.walkFileTree(this.targetDir, new SimpleFileVisitor<Path>() {
                 @Override
@@ -90,25 +97,52 @@ abstract class Base {
                     String fileName = file.getFileName().toString().toLowerCase();
                     if (fileName.endsWith(".class")) {
                         String binaryName = Base.this.targetDir.relativize(file).toString();
-                        binaryName = binaryName.substring(0, binaryName.length() - 6);
-                        binaryName = binaryName.replace(File.separatorChar, '.');
+                        binaryName = binaryName.substring(0, binaryName.length() - 6)
+                            .replace(File.separatorChar, '.');
                         Base.this.binaryNames.add(binaryName);
                     }
                     return FileVisitResult.CONTINUE;
                 }
             });
         } catch (IOException e) {
-            throw new UncheckedIOException("method walkTargetDir error", e);
+            throw new UncheckedIOException("can't walk targetDir error", e);
         }
     }
 
-    final String getMainBinaryName() {
+    final void copyRelativeResourceFilesToTargetDir() {
+        if (!Files.isDirectory(this.targetDir)) {
+            throw new RuntimeException("targetDir is not a directory");
+        }
+
+        if (this.relativeResourceFiles.isEmpty()) {
+            return;
+        }
+
+        for (var relativeFile : this.relativeResourceFiles) {
+            try {
+                Path directory = relativeFile.getParent();
+                if (directory != null && !Files.exists(this.targetDir.resolve(directory))) {
+                    Files.createDirectories(this.targetDir.resolve(directory));
+                }
+                Files.copy(
+                    this.resourcesDir.resolve(relativeFile),
+                    this.targetDir.resolve(relativeFile),
+                    StandardCopyOption.REPLACE_EXISTING
+                );
+            } catch (IOException e) {
+                e.printStackTrace();
+                throw new UncheckedIOException("can't copy resource file to targetDir", e);
+            }
+        }
+    }
+
+    final void setMainBinaryName() {
         if (!Files.isDirectory(this.targetDir)) {
             throw new RuntimeException("targetDir is not a directory");
         }
 
         if (this.binaryNames.isEmpty()) {
-            return null;
+            return;
         }
 
         try (URLClassLoader classLoader = URLClassLoader.newInstance(new URL[] { targetDir.toUri().toURL() })) {
@@ -125,16 +159,14 @@ abstract class Base {
                         if (!isMain) {
                             continue;
                         }
-                        return binaryName;
+                        this.mainBinaryName = binaryName;
+                        return;
                     }
-                } catch (ClassNotFoundException e) {
-                    throw new RuntimeException("can't load class " + binaryName, e);
-                } catch (NoSuchMethodException ignored) {}
+                } catch (ClassNotFoundException ignored) {}
+                catch (NoSuchMethodException ignored) {}
             }
         } catch (IOException e) {
             throw new UncheckedIOException("can't initialize classloader for targetDir", e);
         }
-        return null;
     }
-
 }
