@@ -159,13 +159,13 @@ public class CompileRunPackage extends Base {
                 mainAttrs.put(Attributes.Name.MANIFEST_VERSION, "1.0");
                 if (this.mainBinaryName != null) {
                     mainAttrs.put(Attributes.Name.MAIN_CLASS, this.mainBinaryName);
-                    if (!this.jarFiles.isEmpty()) {
-                        mainAttrs.put(Attributes.Name.CLASS_PATH, this.jarFiles.stream()
-                            .map(jarPath -> this.projectDir.relativize(jarPath))
-                            .map(Path::toString)
-                            .collect(Collectors.joining(" "))
-                        );
-                    }
+                }
+                if (!this.jarFiles.isEmpty()) {
+                    mainAttrs.put(Attributes.Name.CLASS_PATH, this.jarFiles.stream()
+                        .map(jarPath -> this.projectDir.relativize(jarPath))
+                        .map(Path::toString)
+                        .collect(Collectors.joining(" "))
+                    );
                 }
                 mainAttrs.putValue("Created-By", "runj");
                 try (var manifestOutputStream = Files.newOutputStream(this.manifestFile)) {
