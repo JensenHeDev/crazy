@@ -60,8 +60,17 @@ public class CompileRunPackage extends Base {
             if (task.phases.contains("run") && task.mainBinaryName != null) {
                 task.run(args);
             }
-            Files.deleteIfExists(task.argumentFile);
-            Files.deleteIfExists(task.manifestFile);
+
+            try {
+                Files.deleteIfExists(task.argumentFile);
+            } catch (IOException e) {
+                throw new UncheckedIOException("can't delete argument file", e);
+            }
+            try {
+                Files.deleteIfExists(task.manifestFile);
+            } catch (IOException e) {
+                throw new UncheckedIOException("can't delete manifest file", e);
+            }
         } catch (Exception e) {
             System.err.println("runj error: " + e.getMessage());
             System.exit(1);
