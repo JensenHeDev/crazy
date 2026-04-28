@@ -30,12 +30,12 @@ while true; do
     esac
 done
 
-# target_dir=$(mktemp -d)
-target_dir=/tmp/tmp.8A2XlvbYOD
+target_dir=$(mktemp -d)
+# target_dir=/tmp/tmp.8A2XlvbYOD
 
 java \
     -DprojectDir="$PWD"\
     -DtargetDir="$target_dir"\
     -Dphases="$phases"\
     $(dirname "$0")/CompileRunPackage.java "$@"
-# rm -r "$target_dir"
+rm -r "$target_dir"
