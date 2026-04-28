@@ -10,8 +10,8 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Path;
 import java.nio.file.Files;
-import java.nio.file.SimpleFileVisitor;
 import java.nio.file.FileVisitResult;
+import java.nio.file.SimpleFileVisitor;
 import java.nio.file.StandardCopyOption;
 import java.nio.file.attribute.BasicFileAttributes;
 
@@ -48,6 +48,10 @@ abstract class Base {
                 .orElseThrow(() -> new IllegalArgumentException(errorMsg));
     }
 
+    final String getJarName() {
+        return this.projectDir.getFileName().toString() + ".jar";
+    }
+
     final void walkProjectDir() {
         this.sourceFiles.clear();
         this.jarFiles.clear();
@@ -71,7 +75,9 @@ abstract class Base {
                     if (fileName.endsWith(".java")) {
                         Base.this.sourceFiles.add(file);
                     } else if (fileName.endsWith(".jar")) {
-                        Base.this.jarFiles.add(file);
+                        if (!file.equals(Base.this.projectDir.resolve(Base.this.getJarName()))) {
+                            Base.this.jarFiles.add(file);
+                        }
                     } else if (file.startsWith(Base.this.resourcesDir)) {
                         Base.this.relativeResourceFiles.add(Base.this.resourcesDir.relativize(file));
                     }

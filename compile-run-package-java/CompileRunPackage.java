@@ -111,8 +111,7 @@ public class CompileRunPackage extends Base {
         } catch (IOException e) {
             throw new UncheckedIOException("can't write argument file", e);
         } catch (InterruptedException e) {
-            //TODO
-            e.printStackTrace();
+            throw new RuntimeException("InterruptedException occur", e);
         }
     }
 
@@ -147,8 +146,7 @@ public class CompileRunPackage extends Base {
         } catch (IOException e) {
             throw new UncheckedIOException("can't write argument file", e);
         } catch (InterruptedException e) {
-            //TODO
-            e.printStackTrace();
+            throw new RuntimeException("InterruptedException occur", e);
         }
     }
 
@@ -161,7 +159,7 @@ public class CompileRunPackage extends Base {
             try (var writer = Files.newBufferedWriter(this.argumentFile)) {
                 writer.write("-c"); writer.newLine();
                 writer.write("-f"); writer.newLine();
-                writer.write(this.projectDir.getFileName().toString() + ".jar"); writer.newLine();
+                writer.write(this.getJarName()); writer.newLine();
 
                 var manifest = new Manifest();
                 var mainAttrs = manifest.getMainAttributes();
@@ -200,8 +198,7 @@ public class CompileRunPackage extends Base {
         } catch (IOException e) {
             throw new UncheckedIOException("can't write argumentfile", e);
         }  catch (InterruptedException e) {
-            //TODO
-            e.printStackTrace();
+            throw new RuntimeException("InterruptedException occur", e);
         }
     }
 }
