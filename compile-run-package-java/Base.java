@@ -67,7 +67,8 @@ abstract class Base {
                         return FileVisitResult.SKIP_SUBTREE;
                     }
 
-
+                    //handle sub project, if sub project is packaged, Do not compile the souce files of sub project.
+                    //Instead, include the jar file.
                     var jarPath = dir.resolve(Base.this.getJarName(dir));
                     if (!dir.equals(Base.this.projectDir) && Files.exists(jarPath)) {
                         Base.this.jarFiles.add(jarPath);
