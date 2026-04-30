@@ -67,12 +67,13 @@ abstract class Base {
                         return FileVisitResult.SKIP_SUBTREE;
                     }
 
-                    /*
+
                     var jarPath = dir.resolve(Base.this.getJarName(dir));
                     if (!dir.equals(Base.this.projectDir) && Files.exists(jarPath)) {
+                        Base.this.jarFiles.add(jarPath);
                         return FileVisitResult.SKIP_SUBTREE;
                     }
-                    */
+
                     return FileVisitResult.CONTINUE;
                 }
 
