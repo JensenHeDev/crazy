@@ -48,8 +48,8 @@ abstract class Base {
                 .orElseThrow(() -> new IllegalArgumentException(errorMsg));
     }
 
-    final String getJarName() {
-        return this.projectDir.getFileName().toString() + ".jar";
+    final String getJarName(Path projectDir) {
+        return projectDir.getFileName().toString() + ".jar";
     }
 
     final void walkProjectDir() {
@@ -66,6 +66,13 @@ abstract class Base {
                     {
                         return FileVisitResult.SKIP_SUBTREE;
                     }
+
+                    /*
+                    var jarPath = dir.resolve(Base.this.getJarName(dir));
+                    if (!dir.equals(Base.this.projectDir) && Files.exists(jarPath)) {
+                        return FileVisitResult.SKIP_SUBTREE;
+                    }
+                    */
                     return FileVisitResult.CONTINUE;
                 }
 
@@ -75,7 +82,7 @@ abstract class Base {
                     if (fileName.endsWith(".java")) {
                         Base.this.sourceFiles.add(file);
                     } else if (fileName.endsWith(".jar")) {
-                        if (!file.equals(Base.this.projectDir.resolve(Base.this.getJarName()))) {
+                        if (!file.equals(Base.this.projectDir.resolve(Base.this.getJarName(Base.this.projectDir)))) {
                             Base.this.jarFiles.add(file);
                         }
                     } else if (file.startsWith(Base.this.resourcesDir)) {

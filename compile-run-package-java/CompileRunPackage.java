@@ -160,7 +160,7 @@ public class CompileRunPackage extends Base {
             try (var writer = Files.newBufferedWriter(this.argumentFile)) {
                 writer.write("-c"); writer.newLine();
                 writer.write("-f"); writer.newLine();
-                writer.write(this.getJarName()); writer.newLine();
+                writer.write(this.getJarName(this.projectDir)); writer.newLine();
 
                 var manifest = new Manifest();
                 var mainAttrs = manifest.getMainAttributes();
