@@ -84,6 +84,7 @@ public class CompileRunPackage extends Base {
 
         try {
             try (BufferedWriter writer = Files.newBufferedWriter(this.argumentFile)) {
+                writer.write("-Xlint"); writer.newLine();
                 writer.write("-d"); writer.newLine();
                 writer.write(this.targetDir.toString()); writer.newLine();
 
