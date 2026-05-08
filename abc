@@ -1,0 +1,18 @@
+// Settings in here override those in "Default/Preferences.sublime-settings",
+// and are overridden in turn by syntax-specific settings.
+{
+    "font_size": 16,
+    "rulers": [80, 120],
+    "translate_tabs_to_spaces": true,
+    "trim_trailing_white_space_on_save": "not_on_caret",
+    "ensure_newline_at_eof_on_save": true,
+    "auto_complete_commit_on_tab": true,
+    "auto_hide_menu": true,
+    "auto_hide_tabs": true,
+    "auto_hide_status_bar": true,
+    "drag_text": false,
+    "show_encoding": true,
+    "show_line_endings": true,
+    "hardware_acceleration": "opengl",
+    "show_rel_path": true,
+}
