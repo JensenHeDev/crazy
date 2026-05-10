@@ -15,9 +15,9 @@ import java.util.jar.Attributes;
 import java.util.stream.Collectors;
 
 public class CompileRunPackage extends Base {
-    final private List<String> phases;
-    final private Path argumentFile;
-    final private Path manifestFile;
+    private final List<String> phases;
+    private final Path argumentFile;
+    private final Path manifestFile;
 
     public CompileRunPackage() {
         String phasesString = Optional.ofNullable(System.getProperty("phases"))
