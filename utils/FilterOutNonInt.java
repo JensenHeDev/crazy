@@ -39,7 +39,7 @@ public class FilterOutNonInt {
                 }  catch (NumberFormatException ignored) {}
                 return Stream.empty(); //或者return null;都可以
             })
-            .collect(Collectors.toList());
+            .toList()
 
         ints = strings.stream()
             .mapMulti((String ele, Consumer<Integer> consumer) -> { //mapMulti的参数是一个BiConsumer函数式接口
