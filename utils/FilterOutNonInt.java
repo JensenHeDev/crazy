@@ -32,7 +32,8 @@ public class FilterOutNonInt {
             .collect(Collectors.toList());
 
         ints = strings.stream()
-            .<Integer>flatMap(ele -> { //flatMap的参数是一个Function函数式接口
+            .flatMap(ele -> { //flatMap的参数是一个Function函数式接口
+            //注意, 这里不像mapMulti方法, 不用给flatMap注明泛型
                 try {
                     return Stream.of(Integer.parseInt(ele));
                 }  catch (NumberFormatException ignored) {}
@@ -42,7 +43,7 @@ public class FilterOutNonInt {
 
         ints = strings.stream()
             .mapMulti((String ele, Consumer<Integer> nextStepConsumer) -> { //mapMulti的参数是一个BiConsumer函数式接口
-            // .<Integer>mapMulti(ele, nextStepConsumer) -> { 也可以
+            // .<Integer>mapMulti((ele, nextStepConsumer) -> { //也可以
                 try {
                     nextStepConsumer.accept(Integer.parseInt(ele));
                 } catch (NumberFormatException ignored) {}
