@@ -42,10 +42,10 @@ public class FilterOutNonInt {
             .collect(Collectors.toList());
 
         ints = strings.stream()
-            .mapMulti((String ele, Consumer<Integer> nextStepConsumer) -> { //mapMulti的参数是一个BiConsumer函数式接口
-            // .<Integer>mapMulti((ele, nextStepConsumer) -> { //也可以
+            .mapMulti((String ele, Consumer<Integer> consumer) -> { //mapMulti的参数是一个BiConsumer函数式接口
+            // .<Integer>mapMulti((ele, consumer) -> { //也可以
                 try {
-                    nextStepConsumer.accept(Integer.parseInt(ele));
+                    consumer.accept(Integer.parseInt(ele));
                 } catch (NumberFormatException ignored) {}
             })
             .collect(Collectors.toList());
