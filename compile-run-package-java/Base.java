@@ -165,11 +165,22 @@ abstract class Base {
                 try {
                     Class<?> clazz = classLoader.loadClass(binaryName);
                     if (clazz.getEnclosingClass() == null) {
-                        Method method = clazz.getDeclaredMethod("main", String[].class);
-                        int modifiers = method.getModifiers();
+
+                        Method mainMethod;
+                        try {
+                            mainMethod = clazz.getDeclaredMethod("main", String[].class);
+                        } catch (NoSuchMethodException e) {
+                            try {
+                                mainMethod = clazz.getDeclaredMethod("main");
+                            } catch (NoSuchMethodException ee) {
+                                continue;
+                            }
+                        }
+
+                        int modifiers = mainMethod.getModifiers();
                         boolean isMain =
-                            method.getReturnType() == void.class &&
-                            Modifier.isStatic(modifiers) &&
+                            mainMethod.getReturnType() == void.class &&
+                            // Modifier.isStatic(modifiers) &&
                             !Modifier.isPrivate(modifiers);
                         if (!isMain) {
                             continue;
@@ -178,7 +189,7 @@ abstract class Base {
                         return;
                     }
                 } catch (ClassNotFoundException ignored) {}
-                catch (NoSuchMethodException ignored) {}
+
             }
         } catch (IOException e) {
             throw new UncheckedIOException("can't initialize classloader for targetDir", e);
