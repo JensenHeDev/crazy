@@ -19,7 +19,7 @@ public class FilterOutNonInt {
                 return 1; //ToIntFunction.applyAsInt必须返回int, 那我返回几都不合适
             })
             .boxed()
-            .collect(Collectors.toList());*/
+            .toList();*/
 
         ints = strings.stream()
             .map(ele -> {
@@ -29,7 +29,7 @@ public class FilterOutNonInt {
                 return null;
             })
             .filter(ele -> ele != null)
-            .collect(Collectors.toList());
+            .toList();
 
         ints = strings.stream()
             .flatMap(ele -> { //flatMap的参数是一个Function函数式接口
@@ -39,16 +39,16 @@ public class FilterOutNonInt {
                 }  catch (NumberFormatException ignored) {}
                 return Stream.empty(); //或者return null;都可以
             })
-            .toList()
+            .toList();
 
         ints = strings.stream()
             .mapMulti((String ele, Consumer<Integer> consumer) -> { //mapMulti的参数是一个BiConsumer函数式接口
-            // .<Integer>mapMulti((ele, consumer) -> { //也可以
+            // .<Integer> mapMulti((ele, consumer) -> { //也可以
                 try {
                     consumer.accept(Integer.parseInt(ele));
                 } catch (NumberFormatException ignored) {}
             })
-            .collect(Collectors.toList());
+            .toList();
         System.out.println(ints);
     }
 
