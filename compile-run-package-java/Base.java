@@ -61,7 +61,7 @@ abstract class Base {
             Files.walkFileTree(this.projectDir, new SimpleFileVisitor<Path>() {
                 @Override
                 public FileVisitResult preVisitDirectory(Path dir, BasicFileAttributes attrs) {
-                    String dirName = dir.getFileName().toString();
+                    var dirName = dir.getFileName().toString();
                     if (dir.equals(Base.this.targetDir) || "target".equals(dirName) || "build".equals(dirName))
                     {
                         return FileVisitResult.SKIP_SUBTREE;
@@ -80,7 +80,7 @@ abstract class Base {
 
                 @Override
                 public FileVisitResult visitFile(Path file, BasicFileAttributes attrs) {
-                    String fileName = file.getFileName().toString().toLowerCase();
+                    var fileName = file.getFileName().toString().toLowerCase();
                     if (fileName.endsWith(".java")) {
                         Base.this.sourceFiles.add(file);
                     } else if (fileName.endsWith(".jar")) {
@@ -109,9 +109,9 @@ abstract class Base {
             Files.walkFileTree(this.targetDir, new SimpleFileVisitor<Path>() {
                 @Override
                 public FileVisitResult visitFile(Path file, BasicFileAttributes attrs) {
-                    String fileName = file.getFileName().toString().toLowerCase();
+                    var fileName = file.getFileName().toString().toLowerCase();
                     if (fileName.endsWith(".class")) {
-                        String binaryName = Base.this.targetDir.relativize(file).toString();
+                        var binaryName = Base.this.targetDir.relativize(file).toString();
                         binaryName = binaryName.substring(0, binaryName.length() - 6)
                             .replace(File.separatorChar, '.');
                         Base.this.binaryNames.add(binaryName);
@@ -135,7 +135,7 @@ abstract class Base {
 
         for (var relativeFile : this.relativeResourceFiles) {
             try {
-                Path directory = relativeFile.getParent();
+                var directory = relativeFile.getParent();
                 if (directory != null && !Files.exists(this.targetDir.resolve(directory))) {
                     Files.createDirectories(this.targetDir.resolve(directory));
                 }

@@ -44,8 +44,8 @@ public class CompileRunPackage extends Base {
     }
 
     public static void main(String... args) {
+        var task = new CompileRunPackage();
         try {
-            CompileRunPackage task = new CompileRunPackage();
             task.walkProjectDir();
             task.compile();
 
@@ -60,20 +60,15 @@ public class CompileRunPackage extends Base {
             if (task.phases.contains("run") && task.mainBinaryName != null) {
                 task.run(args);
             }
-
+        } catch (Exception e) {
             try {
                 Files.deleteIfExists(task.argumentFile);
-            } catch (IOException e) {
-                throw new UncheckedIOException("can't delete argument file", e);
-            }
-            try {
                 Files.deleteIfExists(task.manifestFile);
-            } catch (IOException e) {
-                throw new UncheckedIOException("can't delete manifest file", e);
+            } catch (IOException ignored) {}
+            finally {
+                System.err.println("runj error: " + e.getMessage());
+                System.exit(1);
             }
-        } catch (Exception e) {
-            System.err.println("runj error: " + e.getMessage());
-            System.exit(1);
         }
     }
 
@@ -83,7 +78,7 @@ public class CompileRunPackage extends Base {
         }
 
         try {
-            try (BufferedWriter writer = Files.newBufferedWriter(this.argumentFile)) {
+            try (var writer = Files.newBufferedWriter(this.argumentFile)) {
                 writer.write("-Xlint"); writer.newLine();
                 writer.write("-d"); writer.newLine();
                 writer.write(this.targetDir.toString()); writer.newLine();
@@ -101,7 +96,7 @@ public class CompileRunPackage extends Base {
                 }
             }
 
-            ProcessBuilder processBuilder = new ProcessBuilder("javac", "@" + this.argumentFile);
+            var processBuilder = new ProcessBuilder("javac", "@" + this.argumentFile);
             processBuilder.inheritIO();
             Process process = processBuilder.start();
             int status = process.waitFor();
@@ -123,7 +118,7 @@ public class CompileRunPackage extends Base {
 
         if (this.mainBinaryName == null) return;
         try {
-            try (BufferedWriter writer = Files.newBufferedWriter(this.argumentFile)) {
+            try (var writer = Files.newBufferedWriter(this.argumentFile)) {
                 writer.write("-cp"); writer.newLine();
                 var classPaths = new ArrayList<Path>(this.jarFiles.size() + 1);
                 classPaths.add(this.targetDir);
@@ -137,7 +132,7 @@ public class CompileRunPackage extends Base {
                 writer.newLine();
             }
 
-            ProcessBuilder processBuilder = new ProcessBuilder("java", "@" + this.argumentFile);
+            var processBuilder = new ProcessBuilder("java", "@" + this.argumentFile);
             processBuilder.inheritIO();
             Process process = processBuilder.start();
             int status = process.waitFor();
