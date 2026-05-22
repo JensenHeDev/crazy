@@ -67,8 +67,8 @@ public class CompileRunPackage extends Base {
             } catch (IOException ignored) {}
             finally {
                 System.err.println("runj error: " + e.getMessage());
-                System.exit(1);
             }
+            System.exit(1);
         }
     }
 
