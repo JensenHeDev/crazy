@@ -5,6 +5,7 @@
 #### 安装教程
 
 ```
+cd compile-run-package-java
 cp Base.java CompileRunPackage.java runj <任一Path路径>
 chomod u+x <任意Path路径>/runj
 ```
