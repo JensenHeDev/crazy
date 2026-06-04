@@ -31,6 +31,13 @@ public record Record(String one, String other) {
         this(one, other); //因为是non-canonical constructor, 所以必须调用canonical constructor
     }
 
-    //真正的cononical constructor.JVM已经提供, 这里不能重复定义
-    // Record(String one, String other) {...}
+    //cononical constructor.JVM已经提供, 可以自己覆盖, 要求有三个:
+    // 1. 参数名称要与类中参数列表一样
+    // 2. 必须要在这个方法中初始化所有的参数
+    // 3. 不能与上述类似对象初始化块同时出现
+    // public Record(String one, String other) {
+    //     IO.println("cononical constructor");
+    //     this.one = one;
+    //     this.other = other;
+    // }
 }
