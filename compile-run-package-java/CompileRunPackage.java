@@ -57,8 +57,12 @@ public class CompileRunPackage extends Base {
             if (task.phases.contains("package")) {
                 task.package_();
             }
-            if (task.phases.contains("run") && task.mainBinaryName != null) {
-                task.run(args);
+            if (task.phases.contains("run")) {
+                if (task.mainBinaryName != null) {
+                    task.run(args);
+                } else {
+                    throw new RuntimeException("can't resolve entrypoint method");
+                }
             }
         } catch (Exception e) {
             try {
