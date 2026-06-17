@@ -18,6 +18,7 @@ public class CompileRunPackage extends Base {
     private final List<String> phases;
     private final Path argumentFile;
     private final Path manifestFile;
+    private final Path moduleInfoFile = this.targetDir.resolve("module-info.class");
 
     public CompileRunPackage() {
         String phasesString = Optional.ofNullable(System.getProperty("phases"))
@@ -165,7 +166,9 @@ public class CompileRunPackage extends Base {
                 var mainAttrs = manifest.getMainAttributes();
                 mainAttrs.put(Attributes.Name.MANIFEST_VERSION, "1.0");
                 if (this.mainBinaryName != null) {
-                    mainAttrs.put(Attributes.Name.MAIN_CLASS, this.mainBinaryName);
+                    if (Files.notExists(this.moduleInfoFile)) {
+                        mainAttrs.put(Attributes.Name.MAIN_CLASS, this.mainBinaryName);
+                    }
                 }
                 if (!this.jarFiles.isEmpty()) {
                     mainAttrs.put(Attributes.Name.CLASS_PATH, this.jarFiles.stream()
@@ -179,6 +182,13 @@ public class CompileRunPackage extends Base {
                     manifest.write(manifestOutputStream);
                 } catch (IOException e) {
                     throw new UncheckedIOException("can't write manifest file", e);
+                }
+
+                if (this.mainBinaryName != null) {
+                    if (Files.exists(this.moduleInfoFile)) { // also write Main-Class to the manifest file
+                        writer.write("--main-class"); writer.newLine();
+                        writer.write(this.mainBinaryName); writer.newLine();
+                    }
                 }
 
                 writer.write("-m"); writer.newLine();
