@@ -162,6 +162,9 @@ abstract class Base {
 
         try (URLClassLoader classLoader = URLClassLoader.newInstance(new URL[] { targetDir.toUri().toURL() })) {
             for (var binaryName : this.binaryNames) {
+                if ("module-info".equals(binaryName)) {
+                    continue;
+                }
                 try {
                     Class<?> clazz = classLoader.loadClass(binaryName);
                     if (clazz.getEnclosingClass() == null) {
