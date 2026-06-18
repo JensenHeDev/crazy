@@ -30,7 +30,7 @@ while true; do
     esac
 done
 
-target_dir=$(mktemp -d)
+target_dir=$(mktemp -d --tmpdir --suffix=.target-dir runj-XXXXXXXXXX)
 # target_dir=/tmp/tmp.8A2XlvbYOD
 
 java \

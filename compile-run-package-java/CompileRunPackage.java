@@ -45,8 +45,10 @@ public class CompileRunPackage extends Base {
     }
 
     public static void main(String... args) {
-        var task = new CompileRunPackage();
         try {
+
+
+            var task = new CompileRunPackage();
             task.walkProjectDir();
             task.compile();
 
@@ -65,14 +67,10 @@ public class CompileRunPackage extends Base {
                     throw new RuntimeException("can't resolve entrypoint method");
                 }
             }
-        } catch (Exception e) {
-            try {
-                Files.deleteIfExists(task.argumentFile);
-                Files.deleteIfExists(task.manifestFile);
-            } catch (IOException _) {}
-            finally {
-                System.err.println("runj error: " + e.getMessage());
-            }
+            Files.deleteIfExists(task.argumentFile);
+            Files.deleteIfExists(task.manifestFile);
+        } catch (RuntimeException  e) {
+            System.err.println("runj error: " + e.getMessage());
             System.exit(1);
         }
     }
@@ -81,7 +79,6 @@ public class CompileRunPackage extends Base {
         if (this.sourceFiles.isEmpty()) {
             throw new RuntimeException("java source files not found");
         }
-
         try {
             try (var writer = Files.newBufferedWriter(this.argumentFile)) {
                 writer.write("-Xlint"); writer.newLine();
