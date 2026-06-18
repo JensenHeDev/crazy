@@ -46,8 +46,6 @@ public class CompileRunPackage extends Base {
 
     public static void main(String... args) {
         try {
-
-
             var task = new CompileRunPackage();
             task.walkProjectDir();
             task.compile();
