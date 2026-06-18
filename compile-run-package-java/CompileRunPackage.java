@@ -67,7 +67,7 @@ public class CompileRunPackage extends Base {
             }
             Files.deleteIfExists(task.argumentFile);
             Files.deleteIfExists(task.manifestFile);
-        } catch (RuntimeException  e) {
+        } catch (RuntimeException | IOException e) {
             System.err.println("runj error: " + e.getMessage());
             System.exit(1);
         }
@@ -165,11 +165,13 @@ public class CompileRunPackage extends Base {
                     }
                 }
                 if (!this.jarFiles.isEmpty()) {
-                    mainAttrs.put(Attributes.Name.CLASS_PATH, this.jarFiles.stream()
-                        // .map(jarPath -> this.projectDir.relativize(jarPath))
-                        .map(Path::toString)
-                        .collect(Collectors.joining(" "))
-                    );
+                    if (this.mainBinaryName != null) {
+                        mainAttrs.put(Attributes.Name.CLASS_PATH, this.jarFiles.stream()
+                            // .map(jarPath -> this.projectDir.relativize(jarPath))
+                            .map(Path::toString)
+                            .collect(Collectors.joining(" "))
+                        );
+                    }
                 }
                 mainAttrs.putValue("Created-By", "runj");
                 try (var manifestOutputStream = Files.newOutputStream(this.manifestFile)) {
