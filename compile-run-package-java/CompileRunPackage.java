@@ -5,7 +5,10 @@ import java.io.BufferedWriter;
 import java.io.UncheckedIOException;
 import java.nio.file.Path;
 import java.nio.file.Files;
+import java.nio.file.FileVisitResult;
+import java.nio.file.SimpleFileVisitor;
 import java.nio.file.StandardOpenOption;
+import java.nio.file.attribute.BasicFileAttributes;
 import java.util.List;
 import java.util.Arrays;
 import java.util.Optional;
@@ -29,16 +32,16 @@ public class CompileRunPackage extends Base {
             .map(String::trim)
             .filter(List.of("run", "package")::contains)
             .distinct()
-            .collect(Collectors.toList());
+            .toList();
 
         try {
-            argumentFile = Files.createTempFile("runj-", ".argumentfile");
+            this.argumentFile = Files.createTempFile("runj-", ".argumentfile");
         } catch (IOException e) {
             throw new UncheckedIOException("can't create argument file", e);
         }
 
         try {
-            manifestFile = Files.createTempFile("runj-", ".manifestfile");
+            this.manifestFile = Files.createTempFile("runj-", ".manifestfile");
         } catch (IOException e) {
             throw new UncheckedIOException("can't create manifest file", e);
         }
@@ -67,6 +70,24 @@ public class CompileRunPackage extends Base {
             }
             Files.deleteIfExists(task.argumentFile);
             Files.deleteIfExists(task.manifestFile);
+            /*
+            var processBuilder = new ProcessBuilder("rm", "-rf", task.targetDir.toString());
+            processBuilder.start();
+            */
+            //delete the targetDir
+            Files.walkFileTree(task.targetDir, new SimpleFileVisitor<Path>() {
+                @Override
+                public FileVisitResult visitFile(Path file, BasicFileAttributes attrs) throws IOException {
+                    Files.delete(file);
+                    return FileVisitResult.CONTINUE;
+                }
+
+                @Override
+                public FileVisitResult postVisitDirectory(Path dir, IOException exc) throws IOException {
+                    Files.delete(dir);
+                    return FileVisitResult.CONTINUE;
+                }
+            });
         } catch (RuntimeException | IOException e) {
             System.err.println("runj error: " + e.getMessage());
             System.exit(1);
@@ -102,7 +123,6 @@ public class CompileRunPackage extends Base {
             if (status != 0) {
                 throw new RuntimeException("javac invocation failed");
             }
-
         } catch (IOException e) {
             throw new UncheckedIOException("can't write argument file", e);
         } catch (InterruptedException e) {

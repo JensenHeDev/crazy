@@ -31,25 +31,20 @@ abstract class Base {
     String mainBinaryName;
 
     Base() {
-        this.projectDir = resolvePathProperty("projectDir", "property projectDir is null or empty");
-        if (!Files.isDirectory(this.projectDir)) {
-            throw new IllegalArgumentException("property projectDir is not a directory");
-        }
-
+        this.projectDir = Optional.ofNullable(System.getProperty("projectDir"))
+            .map(Path::of)
+            .map(Path::toAbsolutePath)
+            .map(Path::normalize)
+            .filter(dir -> Files.isDirectory(dir))
+            .orElseThrow(() -> new IllegalArgumentException("property projectDir is null or not a directory"));
+            
         this.resourcesDir = this.projectDir.resolve("resources");
 
-        this.targetDir = resolvePathProperty("targetDir", "property targetDir is null or empty");
-        if (this.targetDir.equals(this.projectDir)) {
-            throw new IllegalArgumentException("targetDir cannot be the same with projectDir");
+        try {
+            this.targetDir = Files.createTempDirectory("runj-target-dir");
+        } catch (IOException e) {
+            throw new UncheckedIOException("can't create targetDir", e);
         }
-    }
-
-    final private static Path resolvePathProperty(String propName, String errorMsg) {
-        return Optional.ofNullable(System.getProperty(propName))
-                .map(Path::of)
-                .map(Path::toAbsolutePath)
-                .map(Path::normalize)
-                .orElseThrow(() -> new IllegalArgumentException(errorMsg));
     }
 
     final String getJarName(Path projectDir) {

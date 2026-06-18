@@ -30,12 +30,8 @@ while true; do
     esac
 done
 
-target_dir=$(mktemp -d --tmpdir --suffix=.target-dir runj-XXXXXXXXXX)
-# target_dir=/tmp/tmp.8A2XlvbYOD
-
 java \
     -DprojectDir="$PWD"\
-    -DtargetDir="$target_dir"\
     -Dphases="$phases"\
     $(dirname "$0")/CompileRunPackage.java "$@"
-rm -r "$target_dir"
+
