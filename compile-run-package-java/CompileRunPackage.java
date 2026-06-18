@@ -171,7 +171,7 @@ public class CompileRunPackage extends Base {
                 }
                 if (!this.jarFiles.isEmpty()) {
                     mainAttrs.put(Attributes.Name.CLASS_PATH, this.jarFiles.stream()
-                        .map(jarPath -> this.projectDir.relativize(jarPath))
+                        // .map(jarPath -> this.projectDir.relativize(jarPath))
                         .map(Path::toString)
                         .collect(Collectors.joining(" "))
                     );
