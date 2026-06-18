@@ -18,7 +18,7 @@ public class CompileRunPackage extends Base {
     private final List<String> phases;
     private final Path argumentFile;
     private final Path manifestFile;
-    private final Path moduleInfoFile = this.targetDir.resolve("module-info.class");
+    private final Path moduleDescriptor = this.targetDir.resolve("module-info.class");
 
     public CompileRunPackage() {
         String phasesString = Optional.ofNullable(System.getProperty("phases"))
@@ -69,7 +69,7 @@ public class CompileRunPackage extends Base {
             try {
                 Files.deleteIfExists(task.argumentFile);
                 Files.deleteIfExists(task.manifestFile);
-            } catch (IOException ignored) {}
+            } catch (IOException _) {}
             finally {
                 System.err.println("runj error: " + e.getMessage());
             }
@@ -87,7 +87,6 @@ public class CompileRunPackage extends Base {
                 writer.write("-Xlint"); writer.newLine();
                 writer.write("-d"); writer.newLine();
                 writer.write(this.targetDir.toString()); writer.newLine();
-
                 if (!this.jarFiles.isEmpty()) {
                     writer.write("-cp"); writer.newLine();
                     writer.write(this.jarFiles.stream()
@@ -166,7 +165,7 @@ public class CompileRunPackage extends Base {
                 var mainAttrs = manifest.getMainAttributes();
                 mainAttrs.put(Attributes.Name.MANIFEST_VERSION, "1.0");
                 if (this.mainBinaryName != null) {
-                    if (Files.notExists(this.moduleInfoFile)) {
+                    if (Files.notExists(this.moduleDescriptor)) {
                         mainAttrs.put(Attributes.Name.MAIN_CLASS, this.mainBinaryName);
                     }
                 }
@@ -185,7 +184,7 @@ public class CompileRunPackage extends Base {
                 }
 
                 if (this.mainBinaryName != null) {
-                    if (Files.exists(this.moduleInfoFile)) { // also write Main-Class to the manifest file
+                    if (Files.exists(this.moduleDescriptor)) { // also write Main-Class to the manifest file
                         writer.write("--main-class"); writer.newLine();
                         writer.write(this.mainBinaryName); writer.newLine();
                     }

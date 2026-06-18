@@ -3,8 +3,12 @@ import java.lang.reflect.Modifier;
 import java.util.List;
 import java.util.Optional;
 import java.util.ArrayList;
+import java.util.stream.Stream;
+import java.util.stream.Collectors;
 import java.net.URL;
+import java.net.URI;
 import java.net.URLClassLoader;
+import java.net.MalformedURLException;
 import java.io.File;
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -136,7 +140,7 @@ abstract class Base {
         for (var relativeFile : this.relativeResourceFiles) {
             try {
                 var directory = relativeFile.getParent();
-                if (directory != null && !Files.exists(this.targetDir.resolve(directory))) {
+                if (directory != null && Files.notExists(this.targetDir.resolve(directory))) {
                     Files.createDirectories(this.targetDir.resolve(directory));
                 }
                 Files.copy(
@@ -160,7 +164,19 @@ abstract class Base {
             return;
         }
 
-        try (URLClassLoader classLoader = URLClassLoader.newInstance(new URL[] { targetDir.toUri().toURL() })) {
+        var tempJarFiles = new ArrayList<Path>(this.jarFiles);
+        tempJarFiles.add(this.targetDir);
+        var urls = tempJarFiles.stream()
+            .map(Path::toUri)
+            // .map(URI::toURL)
+            .flatMap(uri -> {
+                try {
+                    return Stream.of(uri.toURL());
+                } catch (MalformedURLException _) {}
+                return Stream.empty();
+            })
+            .toArray(URL[]::new);
+        try (URLClassLoader classLoader = URLClassLoader.newInstance(urls)) {
             for (var binaryName : this.binaryNames) {
                 if ("module-info".equals(binaryName)) {
                     continue;
@@ -168,7 +184,6 @@ abstract class Base {
                 try {
                     Class<?> clazz = classLoader.loadClass(binaryName);
                     if (clazz.getEnclosingClass() == null) {
-
                         Method mainMethod;
                         try {
                             mainMethod = clazz.getDeclaredMethod("main", String[].class);
@@ -191,8 +206,7 @@ abstract class Base {
                         this.mainBinaryName = binaryName;
                         return;
                     }
-                } catch (ClassNotFoundException ignored) {}
-
+                } catch (ClassNotFoundException _) {}
             }
         } catch (IOException e) {
             throw new UncheckedIOException("can't initialize classloader for targetDir", e);
