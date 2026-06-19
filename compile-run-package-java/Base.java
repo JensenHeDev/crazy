@@ -37,7 +37,7 @@ abstract class Base {
             .map(Path::normalize)
             .filter(dir -> Files.isDirectory(dir))
             .orElseThrow(() -> new IllegalArgumentException("property projectDir is null or not a directory"));
-            
+
         this.resourcesDir = this.projectDir.resolve("resources");
 
         try {
@@ -80,6 +80,9 @@ abstract class Base {
                 @Override
                 public FileVisitResult visitFile(Path file, BasicFileAttributes attrs) {
                     var fileName = file.getFileName().toString().toLowerCase();
+                    if ("module-info.java".equals(fileName)) {
+                        throw new UnsupportedOperationException("can't support module system");
+                    }
                     if (fileName.endsWith(".java")) {
                         Base.this.sourceFiles.add(file);
                     } else if (fileName.endsWith(".jar")) {
@@ -173,9 +176,6 @@ abstract class Base {
             .toArray(URL[]::new);
         try (URLClassLoader classLoader = URLClassLoader.newInstance(urls)) {
             for (var binaryName : this.binaryNames) {
-                if ("module-info".equals(binaryName)) {
-                    continue;
-                }
                 try {
                     Class<?> clazz = classLoader.loadClass(binaryName);
                     if (clazz.getEnclosingClass() == null) {
