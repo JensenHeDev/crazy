@@ -169,9 +169,14 @@ public final class Regression {
                     public static void main(String[] args) { System.out.println(lib.Api.text()); }
                 }
                 """);
-        String output = exec(WORK, 0, JAVA, "-DprojectDir=" + root, "-Dphases=run,package",
-                "-cp", CLASSES, TOOL);
+        String output = exec(root, 0, JAVA, "-Dphases=run,package", "-cp", CLASSES, TOOL);
         check(output.equals("from library"), "project classpath: " + output);
+        Path ext = Files.createDirectory(WORK.resolve("portable # ext"));
+        Files.writeString(ext.resolve("Ext.java"), """
+                public class Ext { public static void main(String[] args) { System.out.println("ext-ok"); } }
+                """);
+        check(exec(WORK, 0, JAVA, "-DprojectDir=" + ext, "-Dphases=run", "-cp", CLASSES, TOOL).equals("ext-ok"),
+                "explicit projectDir");
         String jar = root.getFileName() + ".jar";
         check(!Files.exists(WORK.resolve(jar)), "wrote to caller directory");
         try (var archive = new JarFile(root.resolve(jar).toFile())) {
