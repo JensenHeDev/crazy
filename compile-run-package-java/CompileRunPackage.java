@@ -5,6 +5,7 @@ import java.lang.reflect.Modifier;
 import java.net.URL;
 import java.net.URLClassLoader;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.AccessDeniedException;
 import java.nio.file.FileVisitResult;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -239,8 +240,23 @@ public final class CompileRunPackage {
                     archive.closeEntry();
                 }
             }
+            publish(staged, output);
+        }
+    }
+
+    private static void publish(Path staged, Path output) throws IOException {
+        for (int attempt = 1; ; attempt++) {
             try {
                 Files.move(staged, output, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+                return;
+            } catch (AccessDeniedException e) {
+                if (attempt >= 8) throw new IOException("Cannot publish " + output + ": " + e, e);
+                try {
+                    Thread.sleep(50L * attempt);
+                } catch (InterruptedException interrupted) {
+                    Thread.currentThread().interrupt();
+                    throw new IOException("Cannot publish " + output + ": " + e, e);
+                }
             } catch (IOException e) {
                 throw new IOException("Cannot publish " + output + ": " + e, e);
             }
