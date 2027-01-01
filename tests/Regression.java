@@ -1,4 +1,5 @@
 import java.io.IOException;
+import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -169,11 +170,23 @@ public final class Regression {
                     public static void main(String[] args) { System.out.println(lib.Api.text()); }
                 }
                 """);
-        String output = exec(root, 0, JAVA, "-Dphases=run,package", "-cp", CLASSES, TOOL);
-        check(output.equals("from library"), "project classpath: " + output);
+        boolean nativeUtf = canEncodeNative("中文库");
+        if (nativeUtf) {
+            String output = exec(root, 0, JAVA, "-Dphases=run,package", "-cp", CLASSES, TOOL);
+            check(output.equals("from library"), "project classpath: " + output);
+        } else {
+            // Windows java.exe decodes argv (-cp/-jar) with the ANSI code page (e.g. Cp1252).
+            java(root, 0, TOOL, "-p");
+        }
         Path ext = Files.createDirectory(WORK.resolve("portable # ext"));
+        Path extLib = Files.createDirectory(ext.resolve("helper # lib"));
+        Files.writeString(extLib.resolve("Api.java"), """
+                package lib;
+                public class Api { public static String text() { return "ext-ok"; } }
+                """);
+        java(extLib, 0, TOOL, "-p");
         Files.writeString(ext.resolve("Ext.java"), """
-                public class Ext { public static void main(String[] args) { System.out.println("ext-ok"); } }
+                public class Ext { public static void main(String[] args) { System.out.println(lib.Api.text()); } }
                 """);
         check(exec(WORK, 0, JAVA, "-DprojectDir=" + ext, "-Dphases=run", "-cp", CLASSES, TOOL).equals("ext-ok"),
                 "explicit projectDir");
@@ -185,7 +198,9 @@ public final class Regression {
         }
         // Move the archive with its dependency tree, without rebuilding it first.
         Path moved = Files.move(root, WORK.resolve("moved"));
-        check(exec(moved, 0, JAVA, "-jar", jar).equals("from library"), "relocated JAR");
+        if (nativeUtf) {
+            check(exec(moved, 0, JAVA, "-jar", jar).equals("from library"), "relocated JAR");
+        }
         Files.delete(moved.resolve(jar));
         // Two publishers must use independent staging files and leave a complete archive.
         var cmd = List.of(JAVA, "-cp", CLASSES, TOOL, "--package");
@@ -201,7 +216,7 @@ public final class Regression {
     }
 
     private static void launchers(Path repo) throws Exception {
-        Path dir = Files.createDirectory(WORK.resolve("tools # 中文"));
+        Path dir = Files.createDirectory(WORK.resolve(canEncodeNative("中文") ? "tools # 中文" : "tools # dir"));
         Path project = Files.createDirectory(WORK.resolve("app with spaces"));
         Files.writeString(project.resolve("App.java"), APP);
         for (String file : List.of("runj", "catmf", "runj.cmd", "catmf.cmd", "CompileRunPackage.java", "CatMf.java")) {
@@ -286,6 +301,10 @@ public final class Regression {
 
     private static void contains(String text, String expected) {
         check(text.contains(expected), "missing " + expected + " in " + text);
+    }
+
+    private static boolean canEncodeNative(String text) {
+        return Charset.forName(System.getProperty("sun.jnu.encoding", "UTF-8")).newEncoder().canEncode(text);
     }
 
     private static void check(boolean condition, String message) {
