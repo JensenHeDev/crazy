@@ -1,4 +1,7 @@
-# zed
+# Editor and local practice files
 .zed/
 practice/
+
+# Java compiler output and the README example
 *.class
+/patterns/patterns.jar

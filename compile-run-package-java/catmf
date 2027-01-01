@@ -1,16 +1,8 @@
-#!/opt/jdk-25.0.3-lite/bin/java --source 25
-
-void main(String... args) {
-    try (FileSystem fs = FileSystems.newFileSystem(Path.of(args[0]))) {
-        Path manifestFile = fs.getPath("/META-INF/MANIFEST.MF");
-        try(Stream<String> lines = Files.lines(manifestFile)) {
-            lines.forEach(System.out::println);
-        }
-    } catch (ArrayIndexOutOfBoundsException e) {
-        System.err.println("error: argument must be the jar file");
-        System.exit(1);
-    } catch (IOException e) {
-        System.err.println("error: IO error");
-        System.exit(2);
-    }
-}
+#!/bin/sh
+set -eu
+tool_dir=$(CDPATH='' cd -P "$(dirname "$0")" && pwd)
+java=java
+if [ -n "${JAVA_HOME:-}" ]; then
+    java="$JAVA_HOME/bin/java"
+fi
+exec "$java" --source 21 "$tool_dir/CatMf.java" "$@"

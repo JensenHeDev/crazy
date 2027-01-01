@@ -1,0 +1,9 @@
+* text=auto
+.gitattributes text eol=lf
+.gitignore text eol=lf
+*.yml text eol=lf
+*.java text eol=lf
+*.md text eol=lf
+*.cmd text eol=crlf
+compile-run-package-java/runj text eol=lf
+compile-run-package-java/catmf text eol=lf

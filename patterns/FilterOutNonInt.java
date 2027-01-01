@@ -1,55 +1,37 @@
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Stream;
-import java.util.function.Consumer;
-import java.util.stream.Collectors;
 
-/**
- *  给定一个字符串的数组/List, 过滤掉其中不能转换为整数的字符串
- **/
-public class FilterOutNonInt {
-    public static void main(String... args) {
-        List<String> strings = List.of("1", " ", "2", "3 ", "", "3", "asdf");
-        List<Integer> ints = null;
-
-        /*ints = strings.stream()
-            .mapToInt(ele -> {
-                try {
-                    return Integer.parseInt(ele);
-                } catch (NumberFormatException ignored) {}
-                return 1; //ToIntFunction.applyAsInt必须返回int, 那我返回几都不合适
-            })
-            .boxed()
-            .toList();*/
-
-        ints = strings.stream()
-            .map(ele -> {
-                try {
-                    return Integer.parseInt(ele);
-                } catch (NumberFormatException ignored) {}
-                return null;
-            })
-            .filter(ele -> ele != null)
-            .toList();
-
-        ints = strings.stream()
-            .flatMap(ele -> { //flatMap的参数是一个Function函数式接口
-            //注意, 这里不像mapMulti方法, 不用给flatMap注明泛型
-                try {
-                    return Stream.of(Integer.parseInt(ele));
-                }  catch (NumberFormatException ignored) {}
-                return Stream.empty(); //或者return null;都可以
-            })
-            .toList();
-
-        ints = strings.stream()
-            .mapMulti((String ele, Consumer<Integer> consumer) -> { //mapMulti的参数是一个BiConsumer函数式接口
-            // .<Integer> mapMulti((ele, consumer) -> { //也可以
-                try {
-                    consumer.accept(Integer.parseInt(ele));
-                } catch (NumberFormatException ignored) {}
-            })
-            .toList();
-        System.out.println(ints);
+/** Compare three ways of discarding invalid integers without a sentinel value. */
+public final class FilterOutNonInt {
+    // Strict decimal parsing: null, whitespace, malformed and overflowing values are skipped.
+    private static Integer parse(String value) {
+        try {
+            return Integer.valueOf(value);
+        } catch (NumberFormatException ignored) {
+            return null;
+        }
     }
 
+    public static List<Integer> mapAndFilter(List<String> input) {
+        return input.stream().map(FilterOutNonInt::parse).filter(Objects::nonNull).toList();
+    }
+
+    public static List<Integer> flatMap(List<String> input) {
+        return input.stream().flatMap(s -> Stream.ofNullable(parse(s))).toList();
+    }
+
+    public static List<Integer> mapMulti(List<String> input) {
+        return input.stream().<Integer>mapMulti((s, emit) -> {
+            Integer number = parse(s);
+            if (number != null) {
+                emit.accept(number);
+            }
+        }).toList();
+    }
+
+    public static void main(String[] args) {
+        var input = List.of("1", " ", "2", "3 ", "", "3", "asdf");
+        System.out.println(mapMulti(input));
+    }
 }
